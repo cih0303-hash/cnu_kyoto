@@ -4,7 +4,7 @@
 // 일정은 여행사 일정표 기준이며, 현지·항공사 사정으로 바뀔 수 있습니다.
 // 사진 업로드: Apps Script 웹앱 주소(…/exec)를 url에 붙여 넣으면 장소 카드의 '사진 올리기'가 작동합니다.
 // 비워 두면 버튼은 보이지만 '준비 중' 안내가 나옵니다. 설정 방법은 apps-script.gs 맨 위를 보세요.
-window.UPLOAD = { url: "", maxDim: 1600, quality: 0.85 };
+window.UPLOAD = { url: "https://script.google.com/macros/s/AKfycbxN9ktx1neb--lp777xX1YW4YM5UzGy53v_yNGs44ywowV4upO8g0UlRV9BALiwfnbw/exec", maxDim: 1600, quality: 0.85 };
 window.TRIP = {
   title: "오사카·교토·나라 3박 4일",
   period: "2027.1.7(목) ~ 1.10(일)",
