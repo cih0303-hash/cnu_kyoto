@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>오사카·교토·나라 여행 일정</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--ink:#24211d;--sub:#6f685e;--bg:#f6f3ec;--card:#fff;--line:#e3ddd1;--accent:#9b2d20;--stay:#1f4e79;--food:#b36b00}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+nav,main,#list,#map{min-width:0;max-width:100%}
+header{padding:14px 18px;border-bottom:3px solid var(--accent);background:var(--card)}
+header h1{margin:0;font-size:1.25rem} header p{margin:2px 0 0;color:var(--sub);font-size:.9rem}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 18px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px;white-space:nowrap}
+button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+main{display:grid;grid-template-columns:minmax(300px,500px) 1fr;gap:14px;padding:0 18px 18px}
+main.nomap{grid-template-columns:minmax(300px,820px)}
+main.nomap #map{display:none}
+#map{height:calc(100vh - 140px);min-height:360px;border-radius:12px;border:1px solid var(--line);position:sticky;top:10px}
+.card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.card.숙소{border-left-color:var(--stay);background:#eef4fa}
+.card.교통{border-left-color:#777;background:#f4f4f4}
+.card.move{border-left-color:var(--line)}
+.card.guide{border-left-color:var(--stay)}
+.card.guide ul{margin:6px 0 0;padding-left:18px;font-size:.88rem}
+.card.guide li{margin-bottom:5px}
+.card h3{margin:0;font-size:1rem}
+h2{font-size:1.05rem;margin:4px 0 10px}
+.time{font-weight:700;color:var(--accent);margin-right:6px}
+.jp,.note,.hint{color:var(--sub);font-size:.85rem}
+.tag{display:inline-block;font-size:.72rem;border:1px solid var(--line);border-radius:999px;padding:0 7px;margin-left:4px;color:var(--sub);font-weight:400}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center;font-size:.85rem}
+.acts button{padding:2px 9px}
+.acts a{color:var(--stay)}
+.acts a.more{border:1px solid #03a94d;color:#03a94d;font-weight:700;border-radius:8px;padding:2px 10px;text-decoration:none;background:#f3fbf6}
+.seq{display:inline-block;min-width:22px;text-align:center;font-weight:700;color:#fff;border-radius:50%;margin-right:6px;font-size:.8rem}
+.meals{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.meals span{font-size:.8rem;background:#fff6e5;border:1px solid #efd9a8;border-radius:999px;padding:1px 9px;color:#7a5200}
+.subnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+table.t{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:6px}
+table.t th{text-align:left;background:#f1ece0;padding:5px 6px}
+table.t td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top;word-break:keep-all;overflow-wrap:anywhere}
+table.t td:first-child{white-space:nowrap;font-weight:700;color:var(--sub)}
+table.g td:first-child{white-space:normal;font-weight:400;color:inherit}
+.dayrow{display:flex;gap:10px;align-items:flex-start}
+.dot{flex:none;width:12px;height:12px;border-radius:50%;margin-top:6px}
+.dayrow .acts{margin-top:4px}
+.pin{width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);color:#fff;font-size:12px;font-weight:700}
+.pin span{transform:rotate(45deg)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:.8rem;color:var(--sub);margin:4px 0 8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.acts button.up{border-color:var(--accent);color:var(--accent);font-weight:700;background:#fff5f3}
+#upm{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:2000}
+#upm.show{display:flex}
+.upbox{background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:14px 14px 0 0;padding:14px 16px 20px}
+@media(min-width:600px){#upm{align-items:center}.upbox{border-radius:14px}}
+.upbox h3{margin:0 0 2px;font-size:1.05rem}
+.upbox label{display:block;font-size:.85rem;color:var(--sub);margin:10px 0 3px}
+.upbox input[type=text],.upbox input[type=password]{width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.uprow{display:flex;gap:8px;margin-top:10px}
+.uprow button{flex:1;padding:10px 6px}
+.upthumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-top:10px}
+.upthumbs div{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#eee}
+.upthumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.upthumbs b{position:absolute;left:0;right:0;bottom:0;font-size:.7rem;text-align:center;color:#fff;background:rgba(0,0,0,.55);padding:1px 0}
+.upthumbs b.ok{background:rgba(46,125,50,.85)}.upthumbs b.er{background:rgba(155,45,32,.9)}
+.upthumbs button{position:absolute;top:2px;right:2px;padding:0 6px;border-radius:999px;line-height:1.4;background:rgba(255,255,255,.9)}
+#upmsg{margin:10px 0 0;font-size:.88rem;min-height:1.3em}
+#upmsg.er{color:var(--accent)}#upmsg.ok{color:#2e7d32;font-weight:700}
+#upgo{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+#upgo:disabled{opacity:.5}
+.upbox .hint{margin:8px 0 0}
+@media(max-width:480px){main{padding:0 12px 18px}.card{padding:10px 9px}.acts{gap:3px}.acts button,.acts a{font-size:.72rem}.acts button{padding:2px 5px}.acts a.more{padding:2px 5px}}
+@media(max-width:760px){main,main.nomap{display:flex;flex-direction:column-reverse}#map{height:45vh;min-height:280px;position:static}}
+</style>
+</head>
+<body>
+<header><h1 id="title"></h1><p id="period"></p></header>
+<nav id="tabs"></nav>
+<main id="main">
+  <section id="list"></section>
+  <div id="map"></div>
+</main>
+<script src="data.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const T = window.TRIP, G = window.GUIDE;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let map = null, layer = null, tab = "ov", gsec = "check";
+const markers = {};
+if (window.L) {
+  map = L.map("map").setView([34.75, 135.6], 9);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
+  layer = L.layerGroup().addTo(map);
+} else $("#map").textContent = "지도를 불러오지 못했습니다. 인터넷 연결을 확인하세요.";
+
+$("#title").textContent = T.title;
+$("#period").textContent = T.period;
+document.title = T.title + " 여행 일정";
+
+const TABS = [["ov","한눈에"], ...T.days.map(d => [d.id, d.label + " · " + d.date.replace(/\(.\)/, "")]), ["guide","안내"]];
+const place = id => T.places[id];
+const shortName = p => p.name.replace(/\s*[(（].*?[)）]\s*/g, "").trim();
+
+// Google 지도 검색: 일본어 이름과 영문 주소를 함께 넣어 정확도를 높입니다
+const gmap = p => "https://www.google.com/maps/search/?api=1&query=" +
+  encodeURIComponent(p.addr ? (p.jp ? p.jp.replace(/\s*[(（].*$/, "") + " " : "") + p.addr : p.jp ? p.jp : p.lat + "," + p.lng);
+// 네이버 블로그 후기 검색(최근 1년, 관련도순). data.js에 q:"검색어"를 적으면 그 말로 검색합니다
+const naver = p => "https://search.naver.com/search.naver?ssc=tab.blog.all&sm=tab_opt&query=" +
+  encodeURIComponent((p.q || shortName(p)).trim()) + "&nso=so%3Ar%2Cp%3A1y";
+
+function card(id, p, o = {}) {
+  const chk = p.check ? `<span class="tag">${esc(p.check)}</span>` : "";
+  const seq = o.seq ? `<span class="seq" style="background:${o.color}">${o.seq}</span>` : "";
+  return `<div class="card ${esc(p.type)}">
+    <h3>${o.time ? `<span class="time">${esc(o.time)}</span>` : ""}${seq}${p.type === "숙소" ? "🏠 " : p.type === "교통" ? "✈ " : ""}${esc(p.name)}${chk}</h3>
+    ${p.jp ? `<div class="jp">${esc(p.jp)}${p.hanja ? " · " + esc(p.hanja) : ""}</div>` : ""}
+    ${p.addr ? `<div class="jp">📍 ${esc(p.addr)}</div>` : ""}
+    ${o.text ? `<div>${esc(o.text)}</div>` : ""}
+    ${p.note ? `<div class="note">${esc(p.note)}</div>` : ""}
+    <div class="acts">
+      <button data-focus="${esc(id)}">지도에서 보기</button>
+      ${p.type === "교통" ? "" : `<button class="up" data-up="${esc(id)}" data-day="${esc(o.day || "")}">📷 사진 올리기</button>`}
+      <a href="${gmap(p)}" target="_blank" rel="noopener">Google 지도</a>
+      ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">홈페이지</a>` : ""}
+      ${p.type === "교통" ? "" : `<a class="more" href="${naver(p)}" target="_blank" rel="noopener noreferrer" title="네이버 블로그 후기 (최근 1년, 관련도순)">자세히 보기 ↗</a>`}
+    </div></div>`;
+}
+
+function pin(p, label, color) {
+  const bg = p.type === "숙소" ? "#1f4e79" : color;
+  return L.divIcon({className:"", iconSize:[28,28], iconAnchor:[14,30], popupAnchor:[0,-28],
+    html:`<div class="pin" style="background:${bg}"><span>${p.type === "숙소" ? "🏠" : label}</span></div>`});
+}
+function draw(entries, route, color) {
+  if (!map) return;
+  map.invalidateSize();   // 안내 탭에서 지도를 숨겼다가 다시 보일 때 크기를 다시 계산합니다
+  layer.clearLayers(); for (const k in markers) delete markers[k];
+  const pts = [];
+  entries.forEach(([id, p, label, col]) => {
+    pts.push([p.lat, p.lng]);
+    if (markers[id]) return;
+    markers[id] = L.marker([p.lat, p.lng], {icon: pin(p, label, col)}).addTo(layer)
+      .bindPopup(`<b>${esc(shortName(p))}</b><br>${esc(p.jp || "")}`);
+  });
+  if (route && pts.length > 1) L.polyline(pts, {color, weight:3, opacity:.55, dashArray:"6 8"}).addTo(layer);
+  if (pts.length) map.fitBounds(pts, {padding:[35,35], maxZoom:15});
+}
+
+// 일차별 지도 핀: 공항(교통)은 범위에서 빼고, 아침에 출발하는 숙소를 시작점으로 넣습니다
+function dayEntries(day) {
+  const out = []; let n = 0;
+  if (day.start && place(day.start)) out.push([day.start, place(day.start), "🏠", day.color]);
+  day.items.forEach(it => {
+    const p = it.place && place(it.place);
+    if (!p || p.type === "교통") return;
+    out.push([it.place, p, p.type === "숙소" ? "🏠" : ++n, day.color]);
+  });
+  return out;
+}
+const dayFolder = d => { const m = d.date.match(/(\d+)\/(\d+)/); return d.label + "_" + m[1] + "월" + m[2] + "일"; };
+const mealText = d => ["조","중","석"].filter(k => d.meals && d.meals[k]).map(k => `${k}식 ${d.meals[k]}`);
+
+function render() {
+  $("#tabs").innerHTML = TABS.map(([id, l]) => `<button data-tab="${id}" class="${id === tab ? "on" : ""}">${esc(l)}</button>`).join("");
+  const day = T.days.find(d => d.id === tab);
+  let html = "", entries = [], route = false, color = "#9b2d20";
+  $("#main").classList.toggle("nomap", tab === "guide");
+
+  if (day) {
+    let n = 0; color = day.color;
+    html = `<h2 style="border-left:6px solid ${day.color};padding-left:8px">${esc(day.label)} · ${esc(day.date)} · ${esc(day.title)}</h2>` +
+      `<div class="meals">${mealText(day).map(m => `<span>🍽 ${esc(m)}</span>`).join("")}</div>` +
+      day.items.map(it => {
+        const p = it.place && place(it.place);
+        if (!p) return `<div class="card move">${it.time ? `<span class="time">${esc(it.time)}</span>` : ""}${esc(it.text || "")}</div>`;
+        const seq = p.type === "관광" || p.type === "식당" ? ++n : 0;
+        return card(it.place, p, {time:it.time, text:it.text, seq, color:day.color, day:dayFolder(day)});
+      }).join("") +
+      (day.checks && day.checks.length ? `<div class="card guide"><h3>확인할 점</h3><ul>${day.checks.map(c => `<li>${esc(c)}</li>`).join("")}</ul></div>` : "") +
+      `<p class="hint">지도의 점선은 방문 순서이며 실제 이동 경로가 아닙니다. 🏠는 숙소입니다.</p>`;
+    entries = dayEntries(day); route = true;
+  } else if (tab === "guide") {
+    const sec = G.sections.find(s => s.id === gsec) || G.sections[0];
+    const tbl = t => `<table class="t g"><tr>${t.head.map(c => `<th>${esc(c)}</th>`).join("")}</tr>` +
+      t.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("") + `</table>`;
+    html = `<div class="subnav">${G.sections.map(s => `<button data-gsec="${s.id}" class="${s.id === sec.id ? "on" : ""}">${esc(s.label)}</button>`).join("")}</div>` +
+      (sec.intro ? `<p class="hint">${esc(sec.intro)}</p>` : "") +
+      sec.blocks.map(b => `<div class="card guide"><h3>${esc(b.h)}</h3>` +
+        (b.ul ? `<ul>${b.ul.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "") +
+        (b.table ? tbl(b.table) : "") +
+        (b.note ? `<p class="note">${esc(b.note)}</p>` : "") + `</div>`).join("") +
+      `<p class="hint">${esc(G.note)}</p>`;
+  } else {
+    const ov = T.overview;
+    html = `<h2>여행 개요</h2><div class="card guide"><table class="t">${ov.rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}</table>` +
+      `<ul>${ov.remark.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` +
+      `<h2>일차별 요약</h2><div class="legend">${T.days.map(d => `<span><i style="background:${d.color}"></i>${esc(d.label)}</span>`).join("")}<span>🏠 숙소</span></div>` +
+      T.days.map(d => {
+        const names = d.items.filter(it => it.place && place(it.place) && ["관광","식당"].includes(place(it.place).type)).map(it => shortName(place(it.place)));
+        return `<div class="card" style="border-left-color:${d.color}"><div class="dayrow"><div style="flex:1">
+          <h3>${esc(d.label)} · ${esc(d.date)} · ${esc(d.title)}</h3>
+          <div class="note">${esc(names.join(" → "))}</div>
+          <div class="note">🍽 ${esc(mealText(d).join(" · "))}</div>
+          <div class="acts"><button data-tab="${d.id}">상세 보기</button></div></div></div></div>`;
+      }).join("") +
+      `<p class="hint">지도에는 모든 방문지가 일차별 색으로 표시됩니다. 핀 위치는 대략값입니다.</p>`;
+    const seen = new Set();
+    T.days.forEach(d => dayEntries(d).forEach(e => { if (!seen.has(e[0])) { seen.add(e[0]); entries.push(e); } }));
+    // 숙소는 일차 색이 아니라 항상 🏠로 보이므로 한 번만 넣습니다
+  }
+  $("#list").innerHTML = html;
+  draw(entries, route, color);
+  if (map) setTimeout(() => map.invalidateSize(), 0);
+}
+
+function go(id) {
+  tab = id;
+  try { history.replaceState(null, "", "#" + id); } catch (e) {}
+  render();
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.tab) { go(b.dataset.tab); scrollTo(0, 0); }
+  else if (b.dataset.gsec) { gsec = b.dataset.gsec; render(); }
+  else if (b.dataset.up) openUp(b.dataset.up, b.dataset.day);
+  else if (b.dataset.focus) {
+    const id = b.dataset.focus, p = place(id);
+    if (!map || !p) return;
+    map.setView([p.lat, p.lng], 16);
+    if (markers[id]) markers[id].openPopup();
+    else L.popup().setLatLng([p.lat, p.lng]).setContent(esc(shortName(p))).openOn(map);
+    if (innerWidth <= 760) $("#map").scrollIntoView({behavior:"smooth"});
+  }
+});
+
+// ───── 사진 올리기 ─────
+const U = window.UPLOAD || {};
+const LS = { get(k){ try { return localStorage.getItem(k) || ""; } catch(e){ return ""; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
+const MAXN = 10;
+let upCtx = null, upQ = [], upBusy = false;
+
+document.body.insertAdjacentHTML("beforeend", `
+<div id="upm" role="dialog" aria-modal="true" aria-label="사진 올리기"><div class="upbox">
+  <h3 id="uptitle">📷 사진 올리기</h3><div class="jp" id="upsub"></div>
+  <label for="upname">이름</label><input type="text" id="upname" placeholder="예: 홍길동" maxlength="20" autocomplete="name">
+  <label for="uppass">업로드 암호</label><input type="password" id="uppass" placeholder="인솔 선생님이 알려 준 암호" autocomplete="off">
+  <label for="upnote">메모 (선택)</label><input type="text" id="upnote" placeholder="예: 대극전 정면" maxlength="100">
+  <div class="uprow"><button type="button" id="upcam">📷 사진 촬영</button><button type="button" id="uppick">🖼 앨범에서 선택</button></div>
+  <input type="file" id="fcam" accept="image/*" capture="environment" hidden>
+  <input type="file" id="fpick" accept="image/*" multiple hidden>
+  <div class="upthumbs" id="upthumbs"></div>
+  <p id="upmsg"></p>
+  <div class="uprow"><button type="button" id="upclose">닫기</button><button type="button" id="upgo">올리기</button></div>
+  <p class="hint">사진은 올리기 전에 긴 변 ${U.maxDim || 1600}px로 줄여 전송합니다. 한 번에 최대 ${MAXN}장까지 올릴 수 있고, 올린 사진은 인솔 선생님의 드라이브에 일차·장소별로 저장됩니다. 얼굴이 크게 나온 사진은 동의를 받고 올려 주세요.</p>
+</div></div>`);
+
+const upmsg = (t, c = "") => { const m = $("#upmsg"); m.textContent = t; m.className = c; };
+function openUp(id, day) {
+  const p = place(id); if (!p) return;
+  upCtx = { place: shortName(p), day: day || "기타" };
+  $("#upsub").textContent = (day ? day.replace("_", " · ") + " · " : "") + upCtx.place;
+  $("#upname").value = LS.get("up_name"); $("#uppass").value = LS.get("up_pass"); $("#upnote").value = "";
+  upClear(); upmsg(U.url ? "" : "사진 올리기는 아직 준비 중입니다. 인솔 선생님께 문의하세요.", U.url ? "" : "er");
+  $("#upm").classList.add("show");
+}
+function upClose() { if (upBusy) return; $("#upm").classList.remove("show"); upClear(); }
+function upClear() { upQ.forEach(q => URL.revokeObjectURL(q.url)); upQ = []; upShow(); }
+function upShow() {
+  $("#upthumbs").innerHTML = upQ.map((q, i) => `<div><img src="${q.url}" alt=""><b class="${q.st === "ok" ? "ok" : q.st === "er" ? "er" : ""}">${q.st === "ok" ? "완료" : q.st === "er" ? "실패" : q.st === "go" ? "전송 중…" : Math.round(q.blob.size / 1024) + "KB"}</b>${upBusy || q.st === "ok" ? "" : `<button type="button" data-rm="${i}" aria-label="삭제">×</button>`}</div>`).join("");
+  $("#upgo").textContent = upQ.some(q => q.st !== "ok") ? `올리기 (${upQ.filter(q => q.st !== "ok").length}장)` : "올리기";
+}
+async function shrink(file) {
+  const max = U.maxDim || 1600;
+  let src, w, h;
+  try { src = await createImageBitmap(file, { imageOrientation: "from-image" }); w = src.width; h = src.height; }
+  catch (e) {
+    src = await new Promise((ok, no) => { const im = new Image(), u = URL.createObjectURL(file); im.onload = () => { URL.revokeObjectURL(u); ok(im); }; im.onerror = () => { URL.revokeObjectURL(u); no(new Error("decode")); }; im.src = u; });
+    w = src.naturalWidth; h = src.naturalHeight;
+  }
+  const k = Math.min(1, max / Math.max(w, h)), cv = document.createElement("canvas");
+  cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+  cv.getContext("2d").drawImage(src, 0, 0, cv.width, cv.height);
+  if (src.close) src.close();
+  return await new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error("encode")), "image/jpeg", U.quality || 0.85));
+}
+async function addFiles(list) {
+  const files = [...list]; if (!files.length) return;
+  let skipped = 0, failed = 0;
+  upmsg("사진을 줄이는 중…");
+  for (const f of files) {
+    if (upQ.length >= MAXN) { skipped++; continue; }
+    try { const blob = await shrink(f); upQ.push({ blob, url: URL.createObjectURL(blob), st: "" }); }
+    catch (e) { failed++; }
+  }
+  upShow();
+  upmsg(failed ? `사진 ${failed}장을 읽지 못했습니다. 다른 사진으로 다시 시도해 주세요.` : skipped ? `한 번에 ${MAXN}장까지만 올릴 수 있어 ${skipped}장은 제외했습니다.` : "", failed || skipped ? "er" : "");
+}
+const b64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(blob); });
+const ERR = { passcode: "암호가 맞지 않습니다.", type: "사진 파일이 아닙니다.", size: "사진 용량이 너무 큽니다." };
+async function upSend() {
+  if (!U.url) return upmsg("사진 올리기는 아직 준비 중입니다. 인솔 선생님께 문의하세요.", "er");
+  const name = $("#upname").value.trim(), pass = $("#uppass").value;
+  if (!name) return upmsg("이름을 입력해 주세요.", "er");
+  if (!pass) return upmsg("업로드 암호를 입력해 주세요.", "er");
+  const todo = upQ.filter(q => q.st !== "ok");
+  if (!todo.length) return upmsg("올릴 사진을 먼저 선택해 주세요.", "er");
+  LS.set("up_name", name); LS.set("up_pass", pass);
+  upBusy = true; $("#upgo").disabled = $("#upclose").disabled = $("#upcam").disabled = $("#uppick").disabled = true;
+  let ok = 0, bad = "";
+  for (const q of todo) {
+    q.st = "go"; upShow(); upmsg(`전송 중… (${ok + 1}/${todo.length})`);
+    try {
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 90000);
+      const r = await fetch(U.url, { method: "POST", signal: ctl.signal, headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ pass, name, day: upCtx.day, place: upCtx.place, note: $("#upnote").value.trim(), mime: "image/jpeg", data: await b64(q.blob) }) });
+      clearTimeout(t);
+      const j = await r.json();
+      if (j.ok) { q.st = "ok"; ok++; } else { q.st = "er"; bad = ERR[j.error] || "서버에서 저장하지 못했습니다."; if (j.error === "passcode") break; }
+    } catch (e) { q.st = "er"; bad = "전송하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요."; }
+  }
+  upBusy = false; $("#upgo").disabled = $("#upclose").disabled = $("#upcam").disabled = $("#uppick").disabled = false;
+  upQ.forEach(q => { if (q.st === "go") q.st = ""; });
+  upShow();
+  upmsg(bad ? `${ok ? ok + "장 완료. " : ""}${bad}` : `${ok}장을 올렸습니다. 고맙습니다!`, bad ? "er" : "ok");
+}
+$("#upcam").onclick = () => $("#fcam").click();
+$("#uppick").onclick = () => $("#fpick").click();
+$("#fcam").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
+$("#fpick").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
+$("#upgo").onclick = upSend;
+$("#upclose").onclick = upClose;
+$("#upm").addEventListener("click", e => {
+  if (e.target.id === "upm") upClose();
+  const rm = e.target.closest("[data-rm]");
+  if (rm && !upBusy) { const [q] = upQ.splice(+rm.dataset.rm, 1); URL.revokeObjectURL(q.url); upShow(); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") upClose(); });
+
+const h = location.hash.slice(1);
+if (TABS.some(t => t[0] === h)) tab = h;
+render();
+</script>
+</body>
+</html>
